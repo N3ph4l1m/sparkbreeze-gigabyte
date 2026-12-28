@@ -117,6 +117,20 @@ EC/SoC versions, but under different ESRT class GUIDs:
 | Kernel | Ubuntu `7.0.0-1025-nvidia` or newer (validated on `7.0.0-1028-nvidia`, Secure Boot enabled) |
 | Built-in FF-A Driver | `nvidia-ffa-ec` (remains bound on `arm-ffa-17`) |
 
+**Gigabyte EC fan curve (measured 2026-12-28 on a Gigabyte AI TOP ATOM, policy sweep at ~39 C idle, 7 s settle):**
+
+| `policy_deci_c` | Duty | Measured RPM |
+|---|---|---|
+| `500`–`910` | 52% | ~3,230–3,450 |
+| `940` | ~57% | ~3,440–3,560 |
+| `970` | 75% | ~4,100–4,390 |
+| `1010` | 100% | ~4,720–5,200 |
+
+The Founders Edition 40% level-1 rung does not exist on this EC: every policy from 500
+through 910 lands on the same 52% duty step. This tree's `STEPS` therefore uses `940` for
+level 2 (the measured step above the plateau) and `HYSTERESIS_C = 3.0`, which puts the
+level-1 down gate at 47 C — clearing the ~45–47 C idle band observed without external airflow.
+
 > **Coexistence note:** Do not run SparkBreeze concurrently with another out-of-tree FF-A mailbox writer (`nvfancontrol`, `spark_chill`, `dgx-fan-control`, or `sparkfan`). SparkBreeze checks for conflicting systemd units at startup and refuses to run if one is active.
 
 ---

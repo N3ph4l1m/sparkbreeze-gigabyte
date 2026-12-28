@@ -21,8 +21,8 @@ def test_five_step_escalation():
     # Warm idle >= 50 C -> 830 (40%, ~2,800 RPM)
     assert c.update(50.0, {"nvme": 40.0, "mlx5": 50.0}, now=2.0) == 830
     assert c.level == 1
-    # 24/7 sustained cruise >= 58 C -> 910 (54%, ~3,500 RPM)
-    assert c.update(58.0, {"nvme": 45.0, "mlx5": 55.0}, now=4.0) == 910
+    # 24/7 sustained cruise >= 58 C -> 940 (~57%, measured Gigabyte EC step)
+    assert c.update(58.0, {"nvme": 45.0, "mlx5": 55.0}, now=4.0) == 940
     assert c.level == 2
     # Heavy burst >= 72 C -> 970 (75%, ~4,335 RPM)
     assert c.update(72.0, {"nvme": 45.0, "mlx5": 55.0}, now=6.0) == 970
@@ -32,25 +32,40 @@ def test_five_step_escalation():
     assert c.level == 4
 
 
-def test_step_down_hysteresis_60s_4c():
+def test_step_down_hysteresis_60s_3c():
     c = d.FloorCurve()
     assert c.update(81.0, {}, now=0.0) == 1010
     assert c.level == 4
-    # At 77 C (within 4 C hysteresis band of 80 C), must NOT step down
-    assert c.update(77.0, {}, now=10.0) == 1010
-    assert c.update(77.0, {}, now=120.0) == 1010
+    # At 78 C (within 3 C hysteresis band of 80 C), must NOT step down
+    assert c.update(78.0, {}, now=10.0) == 1010
+    assert c.update(78.0, {}, now=120.0) == 1010
     assert c.level == 4
-    # Drop to 75 C (<= 80 - 4 = 76 C), starts 60 s hold timer
-    assert c.update(75.0, {}, now=130.0) == 1010
-    assert c.update(75.0, {}, now=189.0) == 1010
+    # Drop to 76 C (<= 80 - 3 = 77 C), starts 60 s hold timer
+    assert c.update(76.0, {}, now=130.0) == 1010
+    assert c.update(76.0, {}, now=189.0) == 1010
     assert c.level == 4
     # After 60 s hold, drops cleanly to level 3 (970)
-    assert c.update(75.0, {}, now=190.0) == 970
+    assert c.update(76.0, {}, now=190.0) == 970
     assert c.level == 3
-    # Drop to 45 C (below all thresholds - 4 C), holds 60 s then returns to stock (0)
+    # Drop to 45 C (below all thresholds - 3 C), holds 60 s then returns to stock (0)
     assert c.update(45.0, {}, now=200.0) == 970
     assert c.update(45.0, {}, now=259.0) == 970
     assert c.update(45.0, {}, now=260.0) == 0
+    assert c.level == 0
+
+
+def test_level1_down_gate_at_47c():
+    c = d.FloorCurve()
+    assert c.update(50.0, {}, now=0.0) == 830
+    assert c.level == 1
+    # 48 C is inside the 3 C hysteresis band (50 - 3 = 47 C): hold level 1
+    assert c.update(48.0, {}, now=10.0) == 830
+    assert c.update(48.0, {}, now=120.0) == 830
+    assert c.level == 1
+    # 47 C held 60 s -> drops to stock (0)
+    assert c.update(47.0, {}, now=130.0) == 830
+    assert c.update(47.0, {}, now=189.0) == 830
+    assert c.update(47.0, {}, now=190.0) == 0
     assert c.level == 0
 
 
@@ -67,7 +82,7 @@ def test_component_nvme_and_mlx5_escalation():
     c = d.FloorCurve()
     assert c.update(45.0, {"nvme": 58.0, "mlx5": 50.0}, now=0.0) == 830
     assert c.level == 1
-    assert c.update(45.0, {"nvme": 65.0, "mlx5": 50.0}, now=2.0) == 910
+    assert c.update(45.0, {"nvme": 65.0, "mlx5": 50.0}, now=2.0) == 940
     assert c.level == 2
     assert c.update(45.0, {"nvme": 50.0, "mlx5": 88.0}, now=4.0) == 970
     assert c.level == 3

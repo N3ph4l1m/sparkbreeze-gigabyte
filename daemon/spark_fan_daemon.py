@@ -29,16 +29,18 @@ EXPECTED_BIOS = "5.36_0ACUM09"
 SYSFS_DIR = Path("/sys/devices/faux/dgx_spark_fan")
 STATUS_OUT = Path("/run/spark-fan/status.json")
 
-# EC 3.13.7 Profile A 5-step gradual 24/7 longevity curve (measured on our P4242 Sparks):
-#   Level 0 (< 50 C):      0 (stock 30% duty, ~2,120-2,300 RPM; zero bus writes)
-#   Level 1 (>= 50 C):   830 (40% duty, ~2,800 RPM; gentle warm-idle pre-cooling)
-#   Level 2 (>= 58 C):   910 (54% duty, ~3,450-3,610 RPM; 24/7 sustained load cruise)
-#   Level 3 (>= 72 C):   970 (75% duty, ~4,210-4,460 RPM; heavy burst headroom)
+# EC 3.13.7 Profile A 5-step gradual 24/7 longevity curve, tuned to the Gigabyte AI TOP
+# ATOM EC (policy sweep 2026-12-28: 500-910 -> same 52% duty plateau; 940 -> ~57%;
+# 970 -> 75%; 1010 -> 100%; the FE 40% rung does not exist on this EC):
+#   Level 0 (< 50 C):      0 (stock 30% duty, zero bus writes)
+#   Level 1 (>= 50 C):   830 (52% duty, first EC step above native)
+#   Level 2 (>= 58 C):   940 (~57% duty; measured step above the 830-910 plateau)
+#   Level 3 (>= 72 C):   970 (75% duty)
 #   Level 4 (>= 80 C):  1010 (100% duty, max; emergency thermal ceiling)
 STEPS: tuple[tuple[float, int], ...] = (
     (-999.0, 0),
     (50.0, 830),
-    (58.0, 910),
+    (58.0, 940),
     (72.0, 970),
     (80.0, 1010),
 )
@@ -49,7 +51,8 @@ COMPONENT_THRESHOLDS: dict[str, tuple[float, float, float, float]] = {
     "mlx5": (70.0, 80.0, 88.0, 95.0),
 }
 
-HYSTERESIS_C = 4.0
+# 3 C (from 4): level-1 down gate 50-3 = 47 C clears the ~45-47 C Gigabyte idle
+HYSTERESIS_C = 3.0
 STEP_DOWN_HOLD_S = 60.0
 POLL_INTERVAL_S = 2.0
 GPU_GRACE_S = 20.0
