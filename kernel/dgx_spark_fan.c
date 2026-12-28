@@ -114,8 +114,8 @@ static bool tb_platform(void)
 	return expected_serial && *expected_serial &&
 		expected_uuid && *expected_uuid &&
 		expected_bios && *expected_bios &&
-		dmi_match(DMI_SYS_VENDOR, "NVIDIA") &&
-		dmi_match(DMI_PRODUCT_NAME, "NVIDIA_DGX_Spark") &&
+		dmi_match(DMI_SYS_VENDOR, "GIGABYTE") &&
+		dmi_match(DMI_PRODUCT_NAME, "AI TOP ATOM") &&
 		dmi_match(DMI_BOARD_NAME, "P4242") &&
 		dmi_match(DMI_BIOS_VERSION, expected_bios) &&
 		dmi_match(DMI_PRODUCT_SERIAL, expected_serial) &&

@@ -12,11 +12,11 @@ import sys
 import time
 from pathlib import Path
 
-EC_GUID = "3d13c989-e6a8-4ead-95ee-921f09868f65"
-SOC_GUID = "b488217b-3895-4fc0-b1bf-ab7005a2d45a"
+EC_GUID = "0cd286ff-a1c6-4b6f-8441-b05d35ff47d2"
+SOC_GUID = "4d1026a8-1c63-42be-8616-69725d4dfc2c"
 EC_VERSION_3_13_7 = 0x03000D07
 SOC_VERSION_2_158_15 = 0x02009E0F
-EXPECTED_BIOS = "5.36_0ACUM028"
+EXPECTED_BIOS = "5.36_0ACUM09"
 OEM_UUID = "884a63a0-3285-4120-83aa-eec008a0a546"
 SYSFS_STATUS = Path("/sys/devices/faux/dgx_spark_fan/status")
 
@@ -80,8 +80,8 @@ def main() -> int:
 
     dmi = read_dmi()
     if (dmi["sys_vendor"], dmi["product_name"], dmi["board_name"], dmi["bios_version"]) != (
-        "NVIDIA",
-        "NVIDIA_DGX_Spark",
+        "GIGABYTE",
+        "AI TOP ATOM",
         "P4242",
         EXPECTED_BIOS,
     ):

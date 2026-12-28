@@ -20,11 +20,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-EC_GUID = "3d13c989-e6a8-4ead-95ee-921f09868f65"
-SOC_GUID = "b488217b-3895-4fc0-b1bf-ab7005a2d45a"
+EC_GUID = "0cd286ff-a1c6-4b6f-8441-b05d35ff47d2"
+SOC_GUID = "4d1026a8-1c63-42be-8616-69725d4dfc2c"
 EC_VERSION_3_13_7 = 0x03000D07
 SOC_VERSION_2_158_15 = 0x02009E0F
-EXPECTED_BIOS = "5.36_0ACUM028"
+EXPECTED_BIOS = "5.36_0ACUM09"
 
 SYSFS_DIR = Path("/sys/devices/faux/dgx_spark_fan")
 STATUS_OUT = Path("/run/spark-fan/status.json")
@@ -158,8 +158,8 @@ def verify_platform(
     esrt_root: Path = Path("/sys/firmware/efi/esrt/entries"),
 ) -> None:
     checks = {
-        "sys_vendor": "NVIDIA",
-        "product_name": "NVIDIA_DGX_Spark",
+        "sys_vendor": "GIGABYTE",
+        "product_name": "AI TOP ATOM",
         "board_name": "P4242",
         "bios_version": EXPECTED_BIOS,
     }

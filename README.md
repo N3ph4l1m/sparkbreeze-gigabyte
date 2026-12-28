@@ -4,6 +4,8 @@
 
 Disciplined, reversible, Secure-Boot-friendly, non-binding EC `3.13.7` fan controller (`DKMS` + `systemd`) for **NVIDIA DGX Spark (Founders Edition P4242)** running Ubuntu kernel `7.0.0-1025-nvidia` and newer.
 
+> **Gigabyte AI TOP ATOM fork:** this tree adds platform preflight and fan-curve support for the **GIGABYTE AI TOP ATOM (GB10)** variant, qualified below under [Qualified — Gigabyte AI TOP ATOM](#qualified--gigabyte-ai-top-atom-this-trees-pins). For the NVIDIA Founders Edition build, see the upstream repository.
+
 On DGX Spark EC `3.13.7`, the factory fan curve keeps dual blowers below ~2,900 RPM even while sustained 24/7 inference pushes SoC temperatures past 80 to 87 C. Kernel `7.0.0-1025-nvidia` also binds NVIDIA's built-in `nvidia-ffa-ec` driver to `arm-ffa-17` with `suppress_bind_attrs = true`, breaking older fan tools that tried to unbind the FF-A device.
 
 **SparkBreeze solves this cleanly without fighting the kernel or weakening platform security:**
@@ -98,6 +100,21 @@ SparkBreeze intentionally fails closed if platform identity does not match the e
 | EC Firmware (ESRT) | `3.13.7` (`0x03000d07`) |
 | SoC Firmware (ESRT) | `2.158.15` (`0x02009e0f`) |
 | Kernel | Ubuntu `7.0.0-1025-nvidia` (Secure Boot enabled, `lockdown=integrity`) |
+| Built-in FF-A Driver | `nvidia-ffa-ec` (remains bound on `arm-ffa-17`) |
+
+The preflight pins in this tree target the **Gigabyte** variant; the table above records
+the original NVIDIA Founders Edition qualification. The Gigabyte firmware reports the same
+EC/SoC versions, but under different ESRT class GUIDs:
+
+### Qualified — Gigabyte AI TOP ATOM (this tree's pins)
+
+| Field | Qualified Value |
+|---|---|
+| Platform | Gigabyte AI TOP ATOM (`GIGABYTE` / `AI TOP ATOM` / `P4242`) |
+| BIOS | `5.36_0ACUM09` |
+| EC Firmware (ESRT) | `3.13.7` (`0x03000d07`) under class GUID `0cd286ff-a1c6-4b6f-8441-b05d35ff47d2` |
+| SoC Firmware (ESRT) | `2.158.15` (`0x02009e0f`) under class GUID `4d1026a8-1c63-42be-8616-69725d4dfc2c` |
+| Kernel | Ubuntu `7.0.0-1025-nvidia` or newer (validated on `7.0.0-1028-nvidia`, Secure Boot enabled) |
 | Built-in FF-A Driver | `nvidia-ffa-ec` (remains bound on `arm-ffa-17`) |
 
 > **Coexistence note:** Do not run SparkBreeze concurrently with another out-of-tree FF-A mailbox writer (`nvfancontrol`, `spark_chill`, `dgx-fan-control`, or `sparkfan`). SparkBreeze checks for conflicting systemd units at startup and refuses to run if one is active.
