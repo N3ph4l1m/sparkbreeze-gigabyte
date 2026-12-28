@@ -95,6 +95,18 @@ Both services should be **active (running)**, and `status.json` should show the 
 
 ---
 
+## Helper scripts (this fork)
+
+These tools live in `scripts/` and `tools/` and were used to adapt and verify this fork on the Gigabyte AI TOP ATOM. Run them from the repository root as your normal user; they prompt for `sudo` where needed.
+
+- `scripts/deploy-loaders.sh` — install `load_driver.py` + `spark_fan_daemon.py` into `/usr/local/lib/spark-fan/` and restart both units. Idempotent; refuses to run if the repo lacks the Gigabyte ESRT class GUID pins.
+- `scripts/apply-fan-curve.sh` — install only the daemon and restart `spark-fan.service` (fast iteration on `STEPS` / hysteresis in `daemon/spark_fan_daemon.py`).
+- `scripts/prove-sparkbreeze.sh` — staged verification: read-only coexistence (`stage1-readonly.sh`), live EC steps and lease expiry (`stage2-live-test.sh`), then a bounded stock-vs-SparkBreeze A/B. Writes `~/sparkbreeze-proof-<timestamp>/`.
+- `tools/watch_fan.py` — live 2 s monitor: daemon status, hwmon tachs, thermal zones and module error counters. `python3 tools/watch_fan.py`, Ctrl-C to stop.
+- `tools/sweep_ec_policy.sh` — pause the fan daemon, sweep `policy_deci_c` from 500 to 1010, restore `0` and restart the daemon. Prints this EC's duty/RPM table; run at idle.
+
+---
+
 ## Rollback (if you ever want it off)
 
 ```bash

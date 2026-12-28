@@ -131,6 +131,14 @@ through 910 lands on the same 52% duty step. This tree's `STEPS` therefore uses 
 level 2 (the measured step above the plateau) and `HYSTERESIS_C = 3.0`, which puts the
 level-1 down gate at 47 C — clearing the ~45–47 C idle band observed without external airflow.
 
+**Helper scripts (this fork):**
+
+- `tools/watch_fan.py` — live 2 s monitor: daemon status, hwmon tachs, thermal zones, module counters
+- `tools/sweep_ec_policy.sh` — pause daemon and sweep `policy_deci_c` -> duty/RPM to profile an EC
+- `scripts/apply-fan-curve.sh` — install the daemon and restart `spark-fan.service`
+- `scripts/deploy-loaders.sh` — install `load_driver.py` + daemon and restart both units
+- `scripts/prove-sparkbreeze.sh` — staged verification (stage1 + stage2) plus a bounded stock-vs-SparkBreeze A/B
+
 > **Coexistence note:** Do not run SparkBreeze concurrently with another out-of-tree FF-A mailbox writer (`nvfancontrol`, `spark_chill`, `dgx-fan-control`, or `sparkfan`). SparkBreeze checks for conflicting systemd units at startup and refuses to run if one is active.
 
 ---
