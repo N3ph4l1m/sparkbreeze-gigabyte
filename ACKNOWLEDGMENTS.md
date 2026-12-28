@@ -2,6 +2,10 @@
 
 SparkBreeze is built directly on the reverse engineering, kernel drivers, firmware diagnostics, and testing discipline published by the NVIDIA DGX Spark open-source community. Every major layer of this project stands on work already proven by these developers:
 
+## Fork Lineage
+
+- **Original SparkBreeze** — [arthurbkeller/sparkbreeze](https://github.com/arthurbkeller/sparkbreeze), authored by Arthur Keller (v1.0.0, `GPL-2.0-only`). This repository is a fork of that project; the Gigabyte AI TOP ATOM additions are described in the [README](README.md#qualified--gigabyte-ai-top-atom-this-trees-pins).
+
 ## Direct Code & Architecture Lineage
 
 1. **`@pandamask2023`** ([pandamask2023/dgx-spark-fan-control-suite](https://github.com/pandamask2023/dgx-spark-fan-control-suite))

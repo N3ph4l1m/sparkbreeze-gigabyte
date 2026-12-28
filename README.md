@@ -4,7 +4,7 @@
 
 Disciplined, reversible, Secure-Boot-friendly, non-binding EC `3.13.7` fan controller (`DKMS` + `systemd`) for **NVIDIA DGX Spark (Founders Edition P4242)** running Ubuntu kernel `7.0.0-1025-nvidia` and newer.
 
-> **Gigabyte AI TOP ATOM fork:** this tree adds platform preflight and fan-curve support for the **GIGABYTE AI TOP ATOM (GB10)** variant, qualified below under [Qualified — Gigabyte AI TOP ATOM](#qualified--gigabyte-ai-top-atom-this-trees-pins). For the NVIDIA Founders Edition build, see the upstream repository.
+> **Gigabyte AI TOP ATOM fork:** this tree is a fork of [SparkBreeze](https://github.com/arthurbkeller/sparkbreeze) by Arthur Keller, adding platform preflight and fan-curve support for the **GIGABYTE AI TOP ATOM (GB10)** variant, qualified below under [Qualified — Gigabyte AI TOP ATOM](#qualified--gigabyte-ai-top-atom-this-trees-pins). For the NVIDIA Founders Edition build, use the upstream repository.
 
 On DGX Spark EC `3.13.7`, the factory fan curve keeps dual blowers below ~2,900 RPM even while sustained 24/7 inference pushes SoC temperatures past 80 to 87 C. Kernel `7.0.0-1025-nvidia` also binds NVIDIA's built-in `nvidia-ffa-ec` driver to `arm-ffa-17` with `suppress_bind_attrs = true`, breaking older fan tools that tried to unbind the FF-A device.
 
